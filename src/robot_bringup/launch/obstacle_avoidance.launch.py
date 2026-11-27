@@ -10,12 +10,10 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
 
-    # Find the TurtleBot3 Gazebo package
     turtlebot3_gazebo_dir = get_package_share_directory(
         'turtlebot3_gazebo'
     )
 
-    # Include the existing TurtleBot3 simulation
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -30,7 +28,6 @@ def generate_launch_description():
         # }.items()
     )
 
-    # Start our obstacle avoidance controller
     obstacle_avoidance_node = Node(
         package='obstacle_avoidance',
         executable='obstacle_avoidance',

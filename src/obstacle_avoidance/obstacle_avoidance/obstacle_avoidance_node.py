@@ -12,7 +12,6 @@ class ObstacleAvoidanceNode(Node):
     def __init__(self):
         super().__init__('obstacle_avoidance_node')
 
-        # Declare configurable ROS parameters
         self.declare_parameter('safe_distance', 0.6)
         self.declare_parameter('emergency_distance', 0.25)
         self.declare_parameter('forward_speed', 0.15)
@@ -21,7 +20,6 @@ class ObstacleAvoidanceNode(Node):
         self.declare_parameter('candidate_clearance', 0.35)
         self.declare_parameter('steering_gain', 1.5)
 
-        #Robot states
         self.FORWARD = 0
         self.TURNING = 1
         self.EMERGENCY_STOP = 2
@@ -29,7 +27,6 @@ class ObstacleAvoidanceNode(Node):
         self.current_state = self.FORWARD
         self.turn_direction = 0.0
 
-        #Distance required before resuming forward movement after turning
         self.clear_distance = 0.8
 
         self.safe_distance = self.get_parameter(
@@ -60,7 +57,6 @@ class ObstacleAvoidanceNode(Node):
             'steering_gain'
         ).value
 
-        # Subscribe to LiDAR data
         self.scan_subscriber = self.create_subscription(
             LaserScan,
             '/scan',
@@ -68,7 +64,6 @@ class ObstacleAvoidanceNode(Node):
             10
         )
 
-        # Publish movement commands
         self.cmd_publisher = self.create_publisher(
             TwistStamped,
             '/cmd_vel',
@@ -135,7 +130,6 @@ class ObstacleAvoidanceNode(Node):
                 f'Min distance: {min_distance:.2f} m'
             )
 
-            #Reject the unsafe candidates
             if(min_distance < self.candidate_clearance):
                 continue
 
@@ -151,7 +145,6 @@ class ObstacleAvoidanceNode(Node):
 
         ranges = msg.ranges
 
-        # Divide LiDAR measurements into five sectors
         far_left_distance = self.get_sector_distance(
             ranges, msg, math.pi / 3, math.pi / 2
         )
@@ -183,7 +176,6 @@ class ObstacleAvoidanceNode(Node):
         #     f'Far Right: {far_right_distance:.2f} m'
         # )
 
-        # Create movement command
         command = TwistStamped()
         command.header.stamp = self.get_clock().now().to_msg()
 
